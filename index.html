@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راصد المياه الذكي | AquaGuard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-icon">💧</div>
+      <div>
+        <h1>راصد المياه الذكي (AquaGuard)</h1>
+        <p>نظام رقمي لكشف التسريبات غير المرئية والحد من الهدر المائي في المنازل</p>
+      </div>
+    </div>
+    <div class="system-badge" id="systemStatusBadge">
+      <span class="dot"></span>
+      <span id="systemStatusText">الشبكة آمنة – لا توجد تسريبات</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Alert Banner -->
+    <section id="alertBanner" class="alert-banner hidden">
+      <div class="alert-content">
+        <span class="alert-icon">🚨</span>
+        <div>
+          <h2 id="alertTitle">تنبيه: تم اكتشاف تسريب غير مرئي في شبكة المياه!</h2>
+          <p id="alertDesc">رصد المستشعر تدفقاً مستمراً غير مبرر في خط المياه الداخلي.</p>
+        </div>
+      </div>
+      <div class="alert-actions">
+        <button id="shutoffBtn" class="btn btn-danger">إغلاق الصمام الرئيسي فوراً</button>
+        <button id="dismissAlertBtn" class="btn btn-secondary">تأكيد الفحص</button>
+      </div>
+    </section>
+
+    <!-- Sensor Cards -->
+    <section class="grid-metrics">
+      <div class="card metric-card">
+        <div class="card-header">
+          <span>معدل التدفق اللحظي</span>
+          <span class="sensor-tag">YF-S201</span>
+        </div>
+        <div class="metric-value"><span id="flowValue">0.00</span> <small>لتر/دقيقة</small></div>
+        <div class="metric-sub" id="flowNote">الحالة الطبيعية: 0.00 عند غلق الصنابير</div>
+      </div>
+
+      <div class="card metric-card">
+        <div class="card-header">
+          <span>الضغط الهيدروليكي</span>
+          <span class="sensor-tag">Pressure Sensor</span>
+        </div>
+        <div class="metric-value"><span id="pressureValue">3.20</span> <small>بار (Bar)</small></div>
+        <div class="metric-sub" id="pressureNote">الضغط مستقر داخل الشبكة المنزلية</div>
+      </div>
+
+      <div class="card metric-card">
+        <div class="card-header">
+          <span>رطوبة الجدران والوصلات</span>
+          <span class="sensor-tag">Moisture Grid</span>
+        </div>
+        <div class="metric-value"><span id="moistureValue">14</span> <small>%</small></div>
+        <div class="metric-sub" id="moistureNote">مستوى جفاف طبيعي خلف الحوائط</div>
+      </div>
+
+      <div class="card metric-card">
+        <div class="card-header">
+          <span>حالة الصمام الرئيسي</span>
+          <span class="sensor-tag">Solenoid 12V</span>
+        </div>
+        <div class="metric-value valve-open" id="valveStatusText">مفتوح (نشط)</div>
+        <div class="metric-sub">
+          <label class="switch-label">
+            <input type="checkbox" id="autoShutoffToggle" checked />
+            تفعيل الإغلاق التلقائي عند الطوارئ
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulation Controls & Live Chart -->
+    <section class="grid-main">
+      <div class="card">
+        <h3>محاكاة سيناريوهات التشغيل والاختبار العملي</h3>
+        <p class="hint">اختر سيناريو لاختبار استجابة المستشعرات وخوارزمية كشف التسريبات:</p>
+        <div class="scenario-buttons">
+          <button class="btn btn-safe active" data-mode="idle">1. وضع السكون (لا يوجد استهلاك)</button>
+          <button class="btn btn-normal" data-mode="normal">2. استخدام طبيعي (فتح صنبور مطبخ)</button>
+          <button class="btn btn-warn" data-mode="hidden_leak">3. محاكاة تسريب غير مرئي (داخل الجدار)</button>
+          <button class="btn btn-danger" data-mode="pipe_burst">4. محاكاة كسر مفاجئ في ماسورة</button>
+        </div>
+
+        <div class="savings-box">
+          <div>
+            <strong>إجمالي المياه التي تم إنقاذها:</strong>
+            <span id="savedWater">142.5</span> لتر هذا الأسبوع
+          </div>
+          <button id="reopenValveBtn" class="btn btn-outline">إعادة فتح الصمام وتصفير الإنذار</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>الرسم البياني اللحظي لتدفق المياه (L/min)</h3>
+        <canvas id="flowChart" width="520" height="210"></canvas>
+      </div>
+    </section>
+
+    <!-- Event Log -->
+    <section class="card">
+      <div class="log-header">
+        <h3>سجل قراءات المستشعرات والتنبيهات الفورية</h3>
+        <button id="clearLogBtn" class="btn btn-secondary btn-sm">مسح السجل</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>نوع الحدث</th>
+              <th>التدفق (لتر/د)</th>
+              <th>الضغط (بار)</th>
+              <th>الإجراء التلقائي</th>
+            </tr>
+          </thead>
+          <tbody id="eventLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
